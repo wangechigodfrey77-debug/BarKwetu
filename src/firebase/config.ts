@@ -13,9 +13,35 @@ import firebaseConfigData from '../../firebase-applet-config.json';
 
 // Suppress transient network warning logs from Firestore client
 try {
-  setLogLevel('error');
+  setLogLevel('silent');
 } catch {
   // ignore
+}
+
+// Suppress transient offline transition warnings in developer console
+if (typeof window !== 'undefined') {
+  const origWarn = console.warn;
+  const origError = console.error;
+
+  const isFirestoreNetworkNoise = (args: any[]) => {
+    return args.some(
+      (arg) =>
+        typeof arg === 'string' &&
+        (arg.includes('Could not reach Cloud Firestore backend') ||
+         arg.includes("Backend didn't respond within 10 seconds") ||
+         arg.includes('operate in offline mode until it is able to successfully connect'))
+    );
+  };
+
+  console.warn = (...args: any[]) => {
+    if (isFirestoreNetworkNoise(args)) return;
+    origWarn.apply(console, args);
+  };
+
+  console.error = (...args: any[]) => {
+    if (isFirestoreNetworkNoise(args)) return;
+    origError.apply(console, args);
+  };
 }
 
 const firebaseConfig = {
@@ -30,13 +56,12 @@ const firebaseConfig = {
 // Initialize Firebase
 export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Initialize Firestore with Force Long Polling for 100% reliable connection in iframe/proxy environments
+// Initialize Firestore with robust local caching
 let firestoreInstance: Firestore;
 try {
   firestoreInstance = initializeFirestore(
     app,
     {
-      experimentalForceLongPolling: true,
       localCache: persistentLocalCache({
         tabManager: persistentMultipleTabManager(),
       }),
@@ -48,7 +73,6 @@ try {
     firestoreInstance = initializeFirestore(
       app,
       {
-        experimentalForceLongPolling: true,
         localCache: memoryLocalCache(),
       },
       firebaseConfigData.firestoreDatabaseId || undefined

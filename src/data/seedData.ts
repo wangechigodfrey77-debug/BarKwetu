@@ -521,16 +521,13 @@ export const INITIAL_SETTINGS: SiteSettings = {
   isStoreOpen: true,
   bannerNotice: '⚡ Same-Day Express Delivery across Karatina Town & Environs · Fixed KSh 100 Delivery',
   hubLocation: {
-    lat: -0.4817,
-    lng: 37.1265,
+    lat: -0.481073107650773,
+    lng: 37.122854717960045,
     name: 'BarKwetu Reserve Vault (Karatina CBD)',
     address: 'Commercial Street, Opp. Karatina Open Air Market, Nyeri County',
   },
-  palplussMerchantId: 'PP-KE-98241',
-  palplussApiKey: 'palpluss_sec_live_9a8f7b2c4e1d3a',
-  palplussWebhookSecret: 'whsec_barkwetu_palpluss_2026',
-  palplussLiveMode: false,
-  palplussEndpoint: 'https://api.palpluss.com/v1/stkpush',
+  palplussAccountName: 'BarKwetu',
+  palplussApiKey: '',
   mpesaTillNumber: '1661655',
 };
 
@@ -619,8 +616,8 @@ export const INITIAL_SAMPLE_ORDER: Order = {
     buildingOrLandmark: 'Near Jamii Towers / Equity Bank Karatina',
     deliveryNotes: 'Please call upon arrival. Keep spirits in cool insulated pack.',
     coordinates: {
-      lat: -0.4817,
-      lng: 37.1265,
+      lat: -0.481073107650773,
+      lng: 37.122854717960045,
     },
   },
   assignedRiderId: 'user-rider-1',
@@ -628,8 +625,8 @@ export const INITIAL_SAMPLE_ORDER: Order = {
   assignedRiderPhone: '+254700000004',
   assignedRiderBike: 'KMCE 482J',
   destinationCoords: {
-    lat: -0.4817,
-    lng: 37.1265,
+    lat: -0.481073107650773,
+    lng: 37.122854717960045,
   },
   riderLocation: {
     lat: -0.4830,

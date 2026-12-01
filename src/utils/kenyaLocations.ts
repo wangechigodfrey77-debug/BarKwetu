@@ -11,16 +11,16 @@ export interface ZoneLocation {
 export const STORE_HUB_LOCATION = {
   name: 'BarKwetu Reserve Hub (Karatina CBD)',
   address: 'Commercial Street, Opp. Karatina Open Air Market, Karatina Town, Nyeri County',
-  lat: -0.4817,
-  lng: 37.1265,
+  lat: -0.481073107650773,
+  lng: 37.122854717960045,
 };
 
 export const KARATINA_DELIVERY_ZONES: Record<string, ZoneLocation> = {
   'karatina': {
     name: 'Karatina CBD / Commercial Street',
     county: 'Nyeri',
-    lat: -0.4817,
-    lng: 37.1265,
+    lat: -0.481073107650773,
+    lng: 37.122854717960045,
     estimatedMinutesFromHub: 8,
   },
   'ragati': {

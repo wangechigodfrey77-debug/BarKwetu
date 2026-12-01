@@ -114,15 +114,15 @@ export const CheckoutView: React.FC = () => {
   if (cart.length === 0) {
     return (
       <div className="min-h-screen bg-[#090a0d] py-20 px-4 text-center">
-        <div className="max-w-md mx-auto bg-[#121318] border border-zinc-800 rounded-2xl p-8">
-          <ShoppingBag className="w-16 h-16 stroke-1 text-zinc-600 mx-auto mb-4" />
-          <h2 className="text-2xl font-serif font-bold text-white mb-2">Your Basket is Empty</h2>
-          <p className="text-xs text-zinc-400 mb-6">
+        <div className="max-w-md mx-auto bg-[#faf8f5] border border-amber-900/20 shadow-2xl rounded-2xl p-8 text-zinc-900">
+          <ShoppingBag className="w-16 h-16 stroke-1 text-zinc-400 mx-auto mb-4" />
+          <h2 className="text-2xl font-serif font-bold text-zinc-900 mb-2">Your Basket is Empty</h2>
+          <p className="text-xs text-zinc-600 mb-6">
             Please add some spirits to your basket before proceeding to checkout.
           </p>
           <button
             onClick={() => setActiveView('store')}
-            className="py-3 px-6 rounded-xl bg-[#d4af37] text-black font-semibold text-xs transition-colors cursor-pointer"
+            className="py-3 px-6 rounded-xl bg-[#d4af37] text-black font-semibold text-xs transition-colors cursor-pointer hover:brightness-105"
           >
             Explore Reserve Spirits
           </button>
@@ -138,36 +138,36 @@ export const CheckoutView: React.FC = () => {
         <div className="max-w-lg mx-auto">
           <button
             onClick={() => setActiveView('store')}
-            className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white mb-6 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs text-zinc-300 hover:text-white mb-6 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Store</span>
           </button>
 
-          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
-            <div className="w-14 h-14 rounded-2xl bg-[#d4af37]/15 border border-[#d4af37]/30 flex items-center justify-center mx-auto mb-4 text-[#d4af37]">
+          <div className="bg-[#faf8f5] border border-amber-900/20 shadow-2xl rounded-2xl p-6 sm:p-8 text-zinc-900">
+            <div className="w-14 h-14 rounded-2xl bg-[#d4af37]/20 border border-[#d4af37]/40 flex items-center justify-center mx-auto mb-4 text-[#8a7019]">
               <Lock className="w-7 h-7" />
             </div>
 
             <div className="text-center mb-6">
-              <h2 className="font-serif text-2xl font-bold text-white mb-1.5">
+              <h2 className="font-serif text-2xl font-bold text-zinc-900 mb-1.5">
                 Sign In or Register to Checkout
               </h2>
-              <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+              <p className="text-xs text-zinc-600 max-w-sm mx-auto">
                 BarKwetu requires an account to secure M-Pesa automated callbacks, real-time rider tracking, and age compliance.
               </p>
             </div>
 
             {/* Cart Preview Badge */}
-            <div className="bg-[#0b0c10] border border-zinc-800/80 rounded-xl p-4 mb-6 flex items-center justify-between">
+            <div className="bg-white border border-zinc-200 rounded-xl p-4 mb-6 flex items-center justify-between shadow-sm">
               <div className="flex items-center gap-3">
-                <ShoppingBag className="w-5 h-5 text-[#d4af37]" />
+                <ShoppingBag className="w-5 h-5 text-[#8a7019]" />
                 <div>
-                  <p className="text-xs font-semibold text-white">Basket Total</p>
-                  <p className="text-[11px] text-zinc-400">{cart.reduce((s, i) => s + i.quantity, 0)} spirits items</p>
+                  <p className="text-xs font-semibold text-zinc-900">Basket Total</p>
+                  <p className="text-[11px] text-zinc-500">{cart.reduce((s, i) => s + i.quantity, 0)} spirits items</p>
                 </div>
               </div>
-              <span className="text-base font-bold text-[#d4af37] tabular-nums">
+              <span className="text-base font-bold text-[#8a7019] tabular-nums">
                 {formatKES(cartTotal)}
               </span>
             </div>
@@ -184,21 +184,21 @@ export const CheckoutView: React.FC = () => {
 
               <button
                 onClick={() => openAuthModal('signup', 'checkout')}
-                className="w-full py-3.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 border border-zinc-700 cursor-pointer"
+                className="w-full py-3.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-md cursor-pointer"
               >
                 <span>Create New Customer Account</span>
               </button>
 
               <div className="relative py-2 flex items-center justify-center">
-                <div className="w-full border-t border-zinc-800 absolute" />
-                <span className="bg-[#121318] px-3 text-[11px] text-zinc-500 uppercase relative">
+                <div className="w-full border-t border-zinc-300 absolute" />
+                <span className="bg-[#faf8f5] px-3 text-[11px] text-zinc-500 uppercase relative font-medium">
                   Or instant
                 </span>
               </div>
 
               <button
                 onClick={loginWithGoogle}
-                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 font-semibold text-xs flex items-center justify-center gap-2.5 transition-all shadow-md cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 font-semibold text-xs flex items-center justify-center gap-2.5 transition-all border border-zinc-300 shadow-sm cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -289,7 +289,7 @@ export const CheckoutView: React.FC = () => {
         {/* Back Button */}
         <button
           onClick={() => setActiveView('store')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-[#d4af37] transition-colors mb-6 cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-300 hover:text-[#d4af37] transition-colors mb-6 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Continue Shopping</span>
@@ -298,25 +298,25 @@ export const CheckoutView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Form (7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#d4af37] uppercase tracking-wider mb-2">
+            <div className="bg-[#faf8f5] border border-amber-900/20 rounded-2xl p-6 sm:p-8 shadow-2xl text-zinc-900">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#8a7019] uppercase tracking-wider mb-2">
                 <MapPin className="w-4 h-4" />
                 <span>1. Kenyan Delivery Destination</span>
               </div>
-              <h2 className="text-2xl font-serif font-bold text-white tracking-tight mb-6">
+              <h2 className="text-2xl font-serif font-bold text-zinc-900 tracking-tight mb-6">
                 Shipping & Contact Information
               </h2>
 
               {formError && (
-                <div className="mb-6 p-3 bg-rose-950/50 border border-rose-800 rounded-xl text-xs text-rose-300">
+                <div className="mb-6 p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-700 font-medium">
                   {formError}
                 </div>
               )}
 
               <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Recipient Full Name <span className="text-[#d4af37]">*</span>
+                  <label className="block text-xs font-semibold text-zinc-800 mb-1">
+                    Recipient Full Name <span className="text-[#8a7019]">*</span>
                   </label>
                   <input
                     type="text"
@@ -324,23 +324,23 @@ export const CheckoutView: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Dennis Kiprop"
-                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#d4af37]"
+                    className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    M-Pesa Phone Number (for PalPluss STK Push) <span className="text-[#d4af37]">*</span>
+                  <label className="block text-xs font-semibold text-zinc-800 mb-1">
+                    M-Pesa Phone Number (for PalPluss STK Push) <span className="text-[#8a7019]">*</span>
                   </label>
                   <div className="relative">
-                    <Smartphone className="absolute left-3.5 top-3 w-4 h-4 text-[#00A859]" />
+                    <Smartphone className="absolute left-3.5 top-3 w-4 h-4 text-[#008040]" />
                     <input
                       type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="0712 345 678 or 2547..."
-                      className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#d4af37]"
+                      className="w-full bg-white border border-zinc-300 rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20"
                     />
                   </div>
                   <p className="text-[11px] text-zinc-500 mt-1">
@@ -350,13 +350,13 @@ export const CheckoutView: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1">
-                      County <span className="text-[#d4af37]">*</span>
+                    <label className="block text-xs font-semibold text-zinc-800 mb-1">
+                      County <span className="text-[#8a7019]">*</span>
                     </label>
                     <select
                       value={county}
                       onChange={(e) => setCounty(e.target.value)}
-                      className="w-full bg-[#090a0d] border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#d4af37] cursor-pointer"
+                      className="w-full bg-white border border-zinc-300 text-zinc-900 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20 cursor-pointer"
                     >
                       {KENYA_COUNTIES.map((c) => (
                         <option key={c.name} value={c.name}>
@@ -367,13 +367,13 @@ export const CheckoutView: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1">
-                      Town / Neighborhood Area <span className="text-[#d4af37]">*</span>
+                    <label className="block text-xs font-semibold text-zinc-800 mb-1">
+                      Town / Neighborhood Area <span className="text-[#8a7019]">*</span>
                     </label>
                     <select
                       value={town}
                       onChange={(e) => setTown(e.target.value)}
-                      className="w-full bg-[#090a0d] border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#d4af37] cursor-pointer"
+                      className="w-full bg-white border border-zinc-300 text-zinc-900 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20 cursor-pointer"
                     >
                       {availableTowns.map((t) => (
                         <option key={t} value={t}>
@@ -385,15 +385,15 @@ export const CheckoutView: React.FC = () => {
                 </div>
 
                 {/* GPS Location Prompt & Auto-Detection */}
-                <div className="bg-[#171922] border border-zinc-800 rounded-xl p-3.5 space-y-2">
+                <div className="bg-white border border-zinc-200 rounded-xl p-3.5 space-y-2 shadow-sm">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/40 flex items-center justify-center text-[#d4af37]">
+                      <div className="w-7 h-7 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/30 flex items-center justify-center text-[#8a7019]">
                         <MapPin className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-white">Live GPS Delivery Pinpoint</p>
-                        <p className="text-[11px] text-zinc-400">
+                        <p className="text-xs font-bold text-zinc-900">Live GPS Delivery Pinpoint</p>
+                        <p className="text-[11px] text-zinc-500">
                           Turn on phone location for exact rider doorstep navigation.
                         </p>
                       </div>
@@ -405,8 +405,8 @@ export const CheckoutView: React.FC = () => {
                       disabled={isLocatingGps}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                         gpsCoords
-                          ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30'
-                          : 'bg-[#d4af37] text-black hover:brightness-110'
+                          ? 'bg-emerald-50 border border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                          : 'bg-[#d4af37] text-black hover:brightness-105'
                       }`}
                     >
                       {isLocatingGps ? (
@@ -416,7 +416,7 @@ export const CheckoutView: React.FC = () => {
                         </>
                       ) : gpsCoords ? (
                         <>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                           <span>GPS Pinned</span>
                         </>
                       ) : (
@@ -429,15 +429,15 @@ export const CheckoutView: React.FC = () => {
                   </div>
 
                   {gpsStatusMessage && (
-                    <p className={`text-[11px] ${gpsCoords ? 'text-emerald-400' : 'text-amber-400'}`}>
+                    <p className={`text-[11px] font-medium ${gpsCoords ? 'text-emerald-700' : 'text-amber-700'}`}>
                       {gpsStatusMessage}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Exact Street Address & House/Apartment No. <span className="text-[#d4af37]">*</span>
+                  <label className="block text-xs font-semibold text-zinc-800 mb-1">
+                    Exact Street Address & House/Apartment No. <span className="text-[#8a7019]">*</span>
                   </label>
                   <input
                     type="text"
@@ -445,12 +445,12 @@ export const CheckoutView: React.FC = () => {
                     value={exactLocation}
                     onChange={(e) => setExactLocation(e.target.value)}
                     placeholder="e.g. Ring Road Parklands, Westgate Plaza, Apt 4B"
-                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#d4af37]"
+                    className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-800 mb-1">
                     Prominent Landmark or Gate Description (Optional)
                   </label>
                   <input
@@ -458,12 +458,12 @@ export const CheckoutView: React.FC = () => {
                     value={buildingOrLandmark}
                     onChange={(e) => setBuildingOrLandmark(e.target.value)}
                     placeholder="e.g. Black gate next to Shell Petrol Station"
-                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#d4af37]"
+                    className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-800 mb-1">
                     Special Rider Instructions
                   </label>
                   <textarea
@@ -471,18 +471,18 @@ export const CheckoutView: React.FC = () => {
                     value={deliveryNotes}
                     onChange={(e) => setDeliveryNotes(e.target.value)}
                     placeholder="e.g. Call upon arrival at security barrier."
-                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#d4af37]"
+                    className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20"
                   />
                 </div>
 
                 {/* 18+ Verification checkbox */}
                 <div className="pt-2">
-                  <label className="flex items-start gap-2.5 cursor-pointer text-xs text-zinc-300">
+                  <label className="flex items-start gap-2.5 cursor-pointer text-xs text-zinc-800">
                     <input
                       type="checkbox"
                       checked={ageConfirmChecked}
                       onChange={(e) => setAgeConfirmChecked(e.target.checked)}
-                      className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-[#d4af37] focus:ring-[#d4af37]"
+                      className="mt-0.5 rounded border-zinc-400 text-[#8a7019] focus:ring-[#d4af37]"
                     />
                     <span>
                       I confirm that the recipient is <strong>18 years of age or older</strong>. I understand our delivery dispatch driver will request National ID / Passport upon handover.
@@ -493,23 +493,23 @@ export const CheckoutView: React.FC = () => {
             </div>
 
             {/* Payment Method Badge */}
-            <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-6 shadow-xl">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#00A859] uppercase tracking-wider mb-2">
+            <div className="bg-[#faf8f5] border border-amber-900/20 rounded-2xl p-6 shadow-2xl text-zinc-900">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#008040] uppercase tracking-wider mb-2">
                 <ShieldCheck className="w-4 h-4" />
                 <span>2. Payment Gateway</span>
               </div>
-              <h3 className="text-xl font-serif font-bold text-white mb-2">
+              <h3 className="text-xl font-serif font-bold text-zinc-900 mb-2">
                 M-Pesa Express &amp; Buy Goods
               </h3>
-              <p className="text-xs text-zinc-400 leading-relaxed mb-3">
+              <p className="text-xs text-zinc-600 leading-relaxed mb-3">
                 Instant encrypted mobile checkout. An STK push prompt will appear on your phone to enter your PIN. In case of cell network delay, you can pay directly via our <strong>Buy Goods Till: 1661655</strong>.
               </p>
-              <div className="flex items-center justify-between p-3 bg-[#0d0e12] border border-zinc-800 rounded-xl text-xs text-zinc-300">
+              <div className="flex items-center justify-between p-3 bg-white border border-zinc-200 rounded-xl text-xs text-zinc-800 shadow-sm">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#00A859] animate-ping" />
-                  <span>Real-Time M-Pesa STK Push</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping" />
+                  <span className="font-medium">Real-Time M-Pesa STK Push</span>
                 </div>
-                <span className="font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                <span className="font-mono text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
                   Till: 1661655
                 </span>
               </div>
@@ -518,8 +518,8 @@ export const CheckoutView: React.FC = () => {
 
           {/* Right Order Review (5 Cols) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl sticky top-24">
-              <h3 className="font-serif text-xl font-bold text-white mb-4">
+            <div className="bg-[#faf8f5] border border-amber-900/20 rounded-2xl p-6 sm:p-8 shadow-2xl sticky top-24 text-zinc-900">
+              <h3 className="font-serif text-xl font-bold text-zinc-900 mb-4">
                 Order Summary
               </h3>
 
@@ -530,10 +530,10 @@ export const CheckoutView: React.FC = () => {
                   return (
                     <div
                       key={`${item.product.id}-${idx}`}
-                      className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-zinc-800/60"
+                      className="flex items-center justify-between gap-3 text-xs pb-3 border-b border-zinc-200"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 bg-[#0b0c10] rounded-lg p-1 flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 bg-white border border-zinc-200 rounded-lg p-1 flex items-center justify-center shrink-0">
                           <img
                             src={item.product.images[0]}
                             alt={item.product.name}
@@ -543,13 +543,13 @@ export const CheckoutView: React.FC = () => {
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-zinc-200 truncate">{item.product.name}</p>
+                          <p className="font-semibold text-zinc-900 truncate">{item.product.name}</p>
                           <p className="text-zinc-500 text-[11px]">
                             {item.product.volume} · Qty: {item.quantity}
                           </p>
                         </div>
                       </div>
-                      <span className="font-bold text-white tabular-nums shrink-0">
+                      <span className="font-bold text-zinc-900 tabular-nums shrink-0">
                         {formatKES(effectivePrice * item.quantity)}
                       </span>
                     </div>
@@ -558,56 +558,56 @@ export const CheckoutView: React.FC = () => {
               </div>
 
               {/* Price Calculations */}
-              <div className="space-y-2 text-xs text-zinc-400 pt-2 border-t border-zinc-800">
+              <div className="space-y-2 text-xs text-zinc-600 pt-2 border-t border-zinc-300">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="text-zinc-200 font-medium tabular-nums">{formatKES(cartSubtotal)}</span>
+                  <span className="text-zinc-900 font-semibold tabular-nums">{formatKES(cartSubtotal)}</span>
                 </div>
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-400">
+                  <div className="flex justify-between text-emerald-700 font-semibold">
                     <span>Promo Discount ({appliedPromo?.code})</span>
-                    <span className="font-medium tabular-nums">-{formatKES(discountAmount)}</span>
+                    <span className="tabular-nums">-{formatKES(discountAmount)}</span>
                   </div>
                 )}
                 {loyaltyDiscountAmount > 0 && (
-                  <div className="flex justify-between text-[#d4af37]">
+                  <div className="flex justify-between text-[#8a7019] font-semibold">
                     <span className="flex items-center gap-1">
                       <Coins className="w-3.5 h-3.5" />
                       <span>Kwetu Coins Discount ({redeemedCoins} coins)</span>
                     </span>
-                    <span className="font-medium tabular-nums">-{formatKES(loyaltyDiscountAmount)}</span>
+                    <span className="tabular-nums">-{formatKES(loyaltyDiscountAmount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-[#d4af37]" />
+                    <Truck className="w-3.5 h-3.5 text-[#8a7019]" />
                     <span>Fixed Kenya Delivery Fee</span>
                   </span>
-                  <span className="text-zinc-200 font-medium tabular-nums">{formatKES(deliveryFee)}</span>
+                  <span className="text-zinc-900 font-semibold tabular-nums">{formatKES(deliveryFee)}</span>
                 </div>
-                <div className="flex justify-between text-base font-bold text-white pt-3 border-t border-zinc-800">
+                <div className="flex justify-between text-base font-bold text-zinc-900 pt-3 border-t border-zinc-300">
                   <span>Total Amount</span>
-                  <span className="text-lg text-[#d4af37] tabular-nums">{formatKES(cartTotal)}</span>
+                  <span className="text-lg text-[#8a7019] tabular-nums">{formatKES(cartTotal)}</span>
                 </div>
               </div>
 
               {/* Kwetu Coins Loyalty Redemption Card */}
               {currentUser ? (
-                <div className="mt-4 p-4 bg-[#0d0e14] border border-[#d4af37]/40 rounded-2xl space-y-3 shadow-inner">
+                <div className="mt-4 p-4 bg-white border border-amber-900/30 rounded-2xl space-y-3 shadow-sm">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-[#d4af37]/20 border border-[#d4af37]/40 flex items-center justify-center text-[#d4af37] shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-[#d4af37]/20 border border-[#d4af37]/40 flex items-center justify-center text-[#8a7019] shrink-0">
                         <Coins className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <h4 className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
                           <span>Kwetu Coins Loyalty</span>
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#d4af37]/20 text-[#d4af37] font-mono font-bold">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-[#8a7019] font-mono font-bold border border-amber-300">
                             {currentUser.loyaltyTier || 'Bronze'} Tier
                           </span>
                         </h4>
-                        <p className="text-[11px] text-zinc-400">
-                          Balance: <strong className="text-[#d4af37] font-mono">{currentUser.kwetuCoins || 0} Coins</strong> (worth {formatKES(currentUser.kwetuCoins || 0)})
+                        <p className="text-[11px] text-zinc-600">
+                          Balance: <strong className="text-[#8a7019] font-mono">{currentUser.kwetuCoins || 0} Coins</strong> (worth {formatKES(currentUser.kwetuCoins || 0)})
                         </p>
                       </div>
                     </div>
@@ -615,18 +615,18 @@ export const CheckoutView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openProfileModal('coins')}
-                      className="text-[10px] text-zinc-400 hover:text-[#d4af37] transition-colors cursor-pointer"
+                      className="text-[10px] text-zinc-500 hover:text-[#8a7019] transition-colors cursor-pointer font-medium"
                     >
                       Rewards →
                     </button>
                   </div>
 
                   {(currentUser.kwetuCoins || 0) > 0 ? (
-                    <div className="space-y-2 pt-2 border-t border-zinc-800/80">
+                    <div className="space-y-2 pt-2 border-t border-zinc-200">
                       {redeemedCoins > 0 ? (
-                        <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-xs">
-                          <div className="flex items-center gap-2 text-emerald-300">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs">
+                          <div className="flex items-center gap-2 text-emerald-800">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                             <span>
                               <strong>{redeemedCoins} Coins</strong> applied (-{formatKES(loyaltyDiscountAmount)} discount)
                             </span>
@@ -634,14 +634,14 @@ export const CheckoutView: React.FC = () => {
                           <button
                             type="button"
                             onClick={removeCoinsDiscount}
-                            className="text-[11px] text-rose-400 hover:text-rose-300 underline font-semibold cursor-pointer"
+                            className="text-[11px] text-rose-600 hover:text-rose-700 underline font-semibold cursor-pointer"
                           >
                             Remove
                           </button>
                         </div>
                       ) : (
                         <div className="space-y-1.5">
-                          <p className="text-[11px] text-zinc-300">
+                          <p className="text-[11px] text-zinc-700 font-medium">
                             Redeem points for instant discount (1 Coin = KSh 1 Off):
                           </p>
                           <div className="flex flex-wrap gap-1.5">
@@ -652,7 +652,7 @@ export const CheckoutView: React.FC = () => {
                                   key={amount}
                                   type="button"
                                   onClick={() => applyCoinsDiscount(amount)}
-                                  className="py-1 px-2.5 rounded-lg bg-zinc-800 hover:bg-[#d4af37] text-zinc-300 hover:text-black text-xs font-mono font-semibold transition-all cursor-pointer"
+                                  className="py-1 px-2.5 rounded-lg bg-zinc-100 hover:bg-[#d4af37] text-zinc-800 hover:text-black text-xs font-mono font-semibold transition-all cursor-pointer border border-zinc-300"
                                 >
                                   Use {amount} (-{formatKES(amount)})
                                 </button>
@@ -660,7 +660,7 @@ export const CheckoutView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => applyCoinsDiscount(currentUser.kwetuCoins || 0)}
-                              className="py-1 px-2.5 rounded-lg bg-[#d4af37]/20 hover:bg-[#d4af37] text-[#d4af37] hover:text-black border border-[#d4af37]/40 text-xs font-mono font-bold transition-all cursor-pointer"
+                              className="py-1 px-2.5 rounded-lg bg-amber-100 hover:bg-[#d4af37] text-[#8a7019] hover:text-black border border-amber-300 text-xs font-mono font-bold transition-all cursor-pointer"
                             >
                               Use Max ({Math.min(currentUser.kwetuCoins || 0, Math.max(0, cartSubtotal - discountAmount))} Coins)
                             </button>
@@ -669,32 +669,32 @@ export const CheckoutView: React.FC = () => {
                       )}
                     </div>
                   ) : (
-                    <p className="text-[10px] text-zinc-500 italic pt-1 border-t border-zinc-800/80">
+                    <p className="text-[10px] text-zinc-500 italic pt-1 border-t border-zinc-200">
                       You have 0 coins in wallet. Complete this order to start earning!
                     </p>
                   )}
 
                   {/* Purchase Earning Notice */}
-                  <div className="pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-400">
+                  <div className="pt-2 border-t border-zinc-200 flex items-center justify-between text-[11px] text-zinc-600 font-medium">
                     <span>Earning from this purchase:</span>
-                    <span className="font-bold text-[#d4af37] font-mono flex items-center gap-1">
+                    <span className="font-bold text-[#8a7019] font-mono flex items-center gap-1">
                       <Sparkles className="w-3 h-3" />
                       +{Math.max(1, Math.round((cartSubtotal / 100) * getTierMultiplier(currentUser?.loyaltyTier || 'Bronze')))} Coins
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="mt-4 p-3.5 bg-[#0d0e14] border border-zinc-800 rounded-2xl flex items-center justify-between text-xs">
+                <div className="mt-4 p-3.5 bg-white border border-zinc-200 rounded-2xl flex items-center justify-between text-xs shadow-sm">
                   <div className="flex items-center gap-2">
-                    <Coins className="w-4 h-4 text-[#d4af37] shrink-0" />
-                    <span className="text-zinc-300 text-[11px]">
-                      Sign in to earn <strong className="text-[#d4af37]">Kwetu Coins</strong> and redeem discounts.
+                    <Coins className="w-4 h-4 text-[#8a7019] shrink-0" />
+                    <span className="text-zinc-700 text-[11px]">
+                      Sign in to earn <strong className="text-[#8a7019]">Kwetu Coins</strong> and redeem discounts.
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => openAuthModal('signin', 'checkout')}
-                    className="text-xs font-bold text-[#d4af37] hover:underline shrink-0 cursor-pointer"
+                    className="text-xs font-bold text-[#8a7019] hover:underline shrink-0 cursor-pointer"
                   >
                     Sign In
                   </button>

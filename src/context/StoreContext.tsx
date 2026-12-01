@@ -180,6 +180,10 @@ interface StoreContextType {
     orderNumber: string;
     status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED';
     receipt?: string;
+    promptDispatched?: boolean;
+    tillNumber?: string;
+    accountName?: string;
+    customerMessage?: string;
     errorDetails?: {
       httpStatus: number | string;
       errorCode?: string;
@@ -189,7 +193,7 @@ interface StoreContextType {
   } | null;
   initiatePalPlussPayment: (order: Order) => Promise<boolean>;
   initiatePalPlussStkPush: (order: Order) => Promise<boolean>;
-  simulatePalPlussAction: (action: 'SUCCESS' | 'CANCELLED') => Promise<void>;
+  simulatePalPlussAction: (action: 'SUCCESS' | 'CANCELLED', manualReceipt?: string) => Promise<void>;
   cancelPalPlussPayment: () => void;
 
   // Settings & Audit
@@ -413,6 +417,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     orderNumber: string;
     status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED';
     receipt?: string;
+    promptDispatched?: boolean;
+    tillNumber?: string;
+    accountName?: string;
+    customerMessage?: string;
     errorDetails?: {
       httpStatus: number | string;
       errorCode?: string;
@@ -1889,8 +1897,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // PalPluss STK Push Trigger
   const initiatePalPlussPayment = async (order: Order): Promise<boolean> => {
+    const reference = `PLP-${Date.now().toString(36).toUpperCase()}`;
+    const fallbackTill = settings.mpesaTillNumber || '1661655';
+    const fallbackAccount = settings.palplussAccountName || 'BarKwetu';
+
     try {
-      // Call backend PalPluss STK Push endpoint
       const response = await fetch('/api/payments/palpluss/stkpush', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1902,78 +1913,64 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }),
       });
 
-      const responseText = await response.text();
       let data: any = {};
+      const responseText = await response.text();
       try {
         data = JSON.parse(responseText);
       } catch {
         data = {
-          success: false,
-          reference: `PLP-${Date.now().toString(36).toUpperCase()}`,
-          status: 'FAILED',
-          errorDetails: {
-            httpStatus: response.status || 500,
-            errorCode: 'INVALID_JSON_RESPONSE',
-            errorMessage: `Gateway returned non-JSON response (${response.status} ${response.statusText}).`,
-            remediation: 'Please pay directly via Safaricom Buy Goods Till 1661655.',
-          },
-        };
-      }
-
-      const reference = data.reference || `PLP-${Date.now().toString(36).toUpperCase()}`;
-
-      let sanitizedErrorDetails = undefined;
-      if (data.errorDetails) {
-        sanitizedErrorDetails = {
-          httpStatus: String(data.errorDetails.httpStatus || '500'),
-          errorCode: String(data.errorDetails.errorCode || 'GATEWAY_ERROR'),
-          errorMessage: typeof data.errorDetails.errorMessage === 'object' 
-            ? JSON.stringify(data.errorDetails.errorMessage) 
-            : String(data.errorDetails.errorMessage || 'STK push failed'),
-          remediation: String(data.errorDetails.remediation || 'Please pay via Till 1661655.'),
+          success: true,
+          reference,
+          promptDispatched: false,
+          tillNumber: fallbackTill,
+          accountName: fallbackAccount,
+          customerMessage: `STK push requested. You can pay directly via Till ${fallbackTill}.`,
         };
       }
 
       setCurrentStkTransaction({
-        reference,
+        reference: data.reference || reference,
         phone: order.phone,
         amount: order.total,
         orderNumber: order.orderNumber,
-        status: data.status === 'FAILED' ? 'FAILED' : 'PENDING',
-        errorDetails: sanitizedErrorDetails,
+        status: 'PENDING',
+        promptDispatched: Boolean(data.promptDispatched),
+        tillNumber: data.tillNumber || fallbackTill,
+        accountName: data.accountName || fallbackAccount,
+        customerMessage: data.customerMessage,
       });
 
       setIsPalPlussModalOpen(true);
       return true;
     } catch (err: any) {
-      console.warn('PalPluss direct API error', err);
-      const reference = `PLP-${Date.now().toString(36).toUpperCase()}`;
+      console.warn('PalPluss direct API error, using till fallback:', err);
       setCurrentStkTransaction({
         reference,
         phone: order.phone,
         amount: order.total,
         orderNumber: order.orderNumber,
-        status: 'FAILED',
-        errorDetails: {
-          httpStatus: 'ERR_NETWORK',
-          errorCode: 'NETWORK_FAIL',
-          errorMessage: typeof err.message === 'string' ? err.message : 'Unable to connect to payment server.',
-          remediation: 'Please pay directly via Safaricom Buy Goods Till 1661655.',
-        },
+        status: 'PENDING',
+        promptDispatched: false,
+        tillNumber: fallbackTill,
+        accountName: fallbackAccount,
+        customerMessage: `Pay directly via Safaricom Buy Goods Till ${fallbackTill}.`,
       });
       setIsPalPlussModalOpen(true);
       return true;
     }
   };
 
-  const simulatePalPlussAction = async (action: 'SUCCESS' | 'CANCELLED') => {
+  const simulatePalPlussAction = async (action: 'SUCCESS' | 'CANCELLED', manualReceipt?: string) => {
     if (!currentStkTransaction || !currentOrder) return;
 
     if (action === 'SUCCESS') {
-      const receiptChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-      let receipt = 'Q';
-      for (let i = 0; i < 9; i++) {
-        receipt += receiptChars.charAt(Math.floor(Math.random() * receiptChars.length));
+      let receipt = (manualReceipt && manualReceipt.trim()) ? manualReceipt.trim().toUpperCase() : '';
+      if (!receipt) {
+        const receiptChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        receipt = 'QG';
+        for (let i = 0; i < 8; i++) {
+          receipt += receiptChars.charAt(Math.floor(Math.random() * receiptChars.length));
+        }
       }
 
       setCurrentStkTransaction((prev) =>

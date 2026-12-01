@@ -131,11 +131,18 @@ export function sanitizeForFirestore<T>(data: T): T {
   return clean;
 }
 
-// Seeding function if Firestore is uninitialized
+// Seeding function if Firestore is uninitialized with timeout guard
 export const seedFirestoreIfEmpty = async () => {
   try {
+    const fetchWithTimeout = <T>(promise: Promise<T>, ms = 2500): Promise<T> => {
+      return Promise.race([
+        promise,
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), ms)),
+      ]);
+    };
+
     // 1. Check products
-    const prodSnapshot = await getDocs(collection(db, PRODUCTS_COL));
+    const prodSnapshot = await fetchWithTimeout(getDocs(collection(db, PRODUCTS_COL)));
     if (prodSnapshot.empty) {
       console.log('🌱 Seeding Firestore with BarKwetu initial products...');
       for (const p of INITIAL_PRODUCTS) {
@@ -144,7 +151,7 @@ export const seedFirestoreIfEmpty = async () => {
     }
 
     // 2. Check categories
-    const catSnapshot = await getDocs(collection(db, CATEGORIES_COL));
+    const catSnapshot = await fetchWithTimeout(getDocs(collection(db, CATEGORIES_COL)));
     if (catSnapshot.empty) {
       console.log('🌱 Seeding Firestore with BarKwetu categories...');
       for (const c of INITIAL_CATEGORIES) {
@@ -153,7 +160,7 @@ export const seedFirestoreIfEmpty = async () => {
     }
 
     // 3. Check promos
-    const promoSnapshot = await getDocs(collection(db, PROMOS_COL));
+    const promoSnapshot = await fetchWithTimeout(getDocs(collection(db, PROMOS_COL)));
     if (promoSnapshot.empty) {
       console.log('🌱 Seeding Firestore with BarKwetu promo codes...');
       for (const pr of INITIAL_PROMO_CODES) {
@@ -162,14 +169,14 @@ export const seedFirestoreIfEmpty = async () => {
     }
 
     // 4. Check settings
-    const settingDoc = await getDoc(doc(db, SETTINGS_COL, 'main'));
+    const settingDoc = await fetchWithTimeout(getDoc(doc(db, SETTINGS_COL, 'main')));
     if (!settingDoc.exists()) {
       console.log('🌱 Seeding Firestore with BarKwetu site settings...');
       await setDoc(doc(db, SETTINGS_COL, 'main'), sanitizeForFirestore(INITIAL_SETTINGS));
     }
 
     // 5. Check sample orders
-    const orderSnapshot = await getDocs(collection(db, ORDERS_COL));
+    const orderSnapshot = await fetchWithTimeout(getDocs(collection(db, ORDERS_COL)));
     if (orderSnapshot.empty) {
       console.log('🌱 Seeding Firestore with sample Kenyan order...');
       await setDoc(doc(db, ORDERS_COL, INITIAL_SAMPLE_ORDER.id), sanitizeForFirestore(INITIAL_SAMPLE_ORDER));

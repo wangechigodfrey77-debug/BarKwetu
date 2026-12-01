@@ -273,13 +273,15 @@ export interface SiteSettings {
     name: string;
     address: string;
   };
-  // PalPluss API configuration
-  palplussMerchantId: string;
+  // PalPluss M-Pesa API Configuration (Account Name, API Key, Till Number)
+  palplussAccountName: string;
   palplussApiKey: string;
-  palplussWebhookSecret: string;
-  palplussLiveMode: boolean;
-  palplussEndpoint: string;
   mpesaTillNumber: string;
+  // Optional / backwards compatibility
+  palplussMerchantId?: string;
+  palplussWebhookSecret?: string;
+  palplussLiveMode?: boolean;
+  palplussEndpoint?: string;
 }
 
 export interface AuditLog {
