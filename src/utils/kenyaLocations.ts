@@ -9,8 +9,8 @@ export interface ZoneLocation {
 }
 
 export const STORE_HUB_LOCATION = {
-  name: 'BarKwetu Reserve Hub (Karatina CBD)',
-  address: 'Commercial Street, Opp. Karatina Open Air Market, Karatina Town, Nyeri County',
+  name: 'BarKwetu Reserve Hub (Kisaju Depot)',
+  address: 'Kisaju Depot, Kajiado County',
   lat: -0.481073107650773,
   lng: 37.122854717960045,
 };

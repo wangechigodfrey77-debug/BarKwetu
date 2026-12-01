@@ -523,8 +523,8 @@ export const INITIAL_SETTINGS: SiteSettings = {
   hubLocation: {
     lat: -0.481073107650773,
     lng: 37.122854717960045,
-    name: 'BarKwetu Reserve Vault (Karatina CBD)',
-    address: 'Commercial Street, Opp. Karatina Open Air Market, Nyeri County',
+    name: 'BarKwetu Reserve Vault (Kisaju Depot)',
+    address: 'Kisaju Depot, Kajiado County',
   },
   palplussAccountName: 'BarKwetu',
   palplussApiKey: '',
