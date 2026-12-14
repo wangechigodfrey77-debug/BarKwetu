@@ -24,7 +24,7 @@ const MainLayout: React.FC = () => {
   const { activeView, isLegalModalOpen, legalModalPolicy, closeLegalModal } = useStore();
 
   return (
-    <div className="min-h-screen bg-[#090a0d] text-zinc-100 flex flex-col font-sans selection:bg-[#d4af37] selection:text-black relative pb-16 md:pb-0">
+    <div className="min-h-screen bg-[#fcfbf9] text-zinc-900 flex flex-col font-sans selection:bg-[#d4af37] selection:text-white relative pb-16 md:pb-0">
       {/* Fullscreen Interactive ShapeGrid Background */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <ShapeGrid 

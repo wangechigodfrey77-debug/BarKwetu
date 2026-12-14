@@ -20,6 +20,9 @@ import {
   Ticket,
   CheckCircle2,
   Sparkles,
+  BookmarkPlus,
+  BookmarkCheck,
+  Trash2,
 } from 'lucide-react';
 
 export const CheckoutView: React.FC = () => {
@@ -36,12 +39,14 @@ export const CheckoutView: React.FC = () => {
     appliedPromo,
     currentUser,
     setCurrentUser,
+    updateUserProfile,
     setActiveView,
     createPendingOrder,
     initiatePalPlussPayment,
     openAuthModal,
     loginWithGoogle,
     openProfileModal,
+    showToast,
   } = useStore();
 
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
@@ -111,9 +116,69 @@ export const CheckoutView: React.FC = () => {
     }
   }, [county, availableTowns, town]);
 
+  // Save current address to user profile
+  const handleSaveAddress = async () => {
+    if (!currentUser) {
+      showToast('Please sign in to save delivery addresses.', 'error');
+      return;
+    }
+    if (!exactLocation.trim() || !town.trim()) {
+      showToast('Please fill in County, Town, and Exact Street Address before saving.', 'error');
+      return;
+    }
+
+    const newAddr: ShippingAddress = {
+      fullName: fullName || currentUser.fullName,
+      phone: phone || currentUser.phone || '0712345678',
+      county,
+      town,
+      exactLocation,
+      buildingOrLandmark,
+      deliveryNotes,
+      coordinates: gpsCoords || resolveCoordinatesForAddress(town, exactLocation),
+    };
+
+    const existingAddresses = currentUser.savedAddresses || [];
+    // Check if duplicate
+    const isDuplicate = existingAddresses.some(
+      (a) => a.town.toLowerCase() === town.toLowerCase() && a.exactLocation.toLowerCase() === exactLocation.toLowerCase()
+    );
+
+    if (isDuplicate) {
+      showToast('This address is already saved in your profile.', 'info');
+      return;
+    }
+
+    const updatedAddresses = [newAddr, ...existingAddresses];
+    await updateUserProfile({ savedAddresses: updatedAddresses });
+    showToast('Delivery address successfully saved to your profile!', 'success');
+  };
+
+  // Select a saved address
+  const handleSelectSavedAddress = (addr: ShippingAddress) => {
+    if (addr.county) setCounty(addr.county);
+    if (addr.town) setTown(addr.town);
+    if (addr.exactLocation) setExactLocation(addr.exactLocation);
+    if (addr.buildingOrLandmark) setBuildingOrLandmark(addr.buildingOrLandmark);
+    if (addr.deliveryNotes) setDeliveryNotes(addr.deliveryNotes);
+    if (addr.coordinates) setGpsCoords(addr.coordinates);
+    if (addr.fullName) setFullName(addr.fullName);
+    if (addr.phone) setPhone(addr.phone);
+    showToast('Loaded saved delivery address.', 'success');
+  };
+
+  // Delete a saved address
+  const handleDeleteSavedAddress = async (index: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!currentUser || !currentUser.savedAddresses) return;
+    const updatedAddresses = currentUser.savedAddresses.filter((_, i) => i !== index);
+    await updateUserProfile({ savedAddresses: updatedAddresses });
+    showToast('Saved address removed.', 'info');
+  };
+
   if (cart.length === 0) {
     return (
-      <div className="min-h-screen bg-[#090a0d] py-20 px-4 text-center">
+      <div className="min-h-screen bg-[#fcfbf9] py-20 px-4 text-center">
         <div className="max-w-md mx-auto bg-[#faf8f5] border border-amber-900/20 shadow-2xl rounded-2xl p-8 text-zinc-900">
           <ShoppingBag className="w-16 h-16 stroke-1 text-zinc-400 mx-auto mb-4" />
           <h2 className="text-2xl font-serif font-bold text-zinc-900 mb-2">Your Basket is Empty</h2>
@@ -134,11 +199,11 @@ export const CheckoutView: React.FC = () => {
   // If user is not logged in, show a dedicated account requirement prompt
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#090a0d] py-12 px-4 sm:px-6">
+      <div className="min-h-screen bg-[#fcfbf9] py-12 px-4 sm:px-6">
         <div className="max-w-lg mx-auto">
           <button
             onClick={() => setActiveView('store')}
-            className="inline-flex items-center gap-2 text-xs text-zinc-300 hover:text-white mb-6 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 hover:text-[#8a7019] mb-6 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Store</span>
@@ -154,7 +219,7 @@ export const CheckoutView: React.FC = () => {
                 Sign In or Register to Checkout
               </h2>
               <p className="text-xs text-zinc-600 max-w-sm mx-auto">
-                BarKwetu requires an account to secure M-Pesa automated callbacks, real-time rider tracking, and age compliance.
+                BarKwetu requires an account to secure M-Pesa automated callbacks, real-time rider tracking, and saved delivery addresses.
               </p>
             </div>
 
@@ -237,19 +302,6 @@ export const CheckoutView: React.FC = () => {
       return;
     }
 
-    if (!currentUser) {
-      const newCustomer = {
-        id: `user-cust-${Date.now()}`,
-        fullName: fullName.trim(),
-        username: fullName.trim().toLowerCase().replace(/[^a-z0-9]/g, '_') || 'customer',
-        email: `${cleanPhone}@barkwetu.co.ke`,
-        phone: phone.trim(),
-        role: 'customer' as const,
-        createdAt: new Date().toISOString(),
-      };
-      setCurrentUser(newCustomer);
-    }
-
     if (!fullName.trim() || !phone.trim() || !exactLocation.trim()) {
       setFormError('Please provide your Full Name, Phone Number, and Exact Street Address.');
       return;
@@ -284,12 +336,12 @@ export const CheckoutView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#090a0d] py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#fcfbf9] py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         {/* Back Button */}
         <button
           onClick={() => setActiveView('store')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-300 hover:text-[#d4af37] transition-colors mb-6 cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 hover:text-[#8a7019] transition-colors mb-6 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Continue Shopping</span>
@@ -298,10 +350,61 @@ export const CheckoutView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Form (7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
+            {/* Saved Addresses Selector Box for Logged-in Users */}
+            {currentUser && currentUser.savedAddresses && currentUser.savedAddresses.length > 0 && (
+              <div className="bg-[#faf8f5] border border-amber-900/30 rounded-2xl p-5 shadow-sm text-zinc-900">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#8a7019] uppercase tracking-wider">
+                    <BookmarkCheck className="w-4 h-4" />
+                    <span>Frequently Used Delivery Addresses</span>
+                  </div>
+                  <span className="text-[11px] text-zinc-500 font-medium">
+                    {currentUser.savedAddresses.length} saved
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {currentUser.savedAddresses.map((addr, idx) => (
+                    <div
+                      key={idx}
+                      onClick={() => handleSelectSavedAddress(addr)}
+                      className="p-3 rounded-xl bg-white border border-amber-900/20 hover:border-[#8a7019] transition-all cursor-pointer shadow-xs flex items-start justify-between group"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="text-xs font-bold text-zinc-900 truncate">{addr.town}</p>
+                        <p className="text-[11px] text-zinc-600 truncate">{addr.exactLocation}</p>
+                        <p className="text-[10px] text-zinc-400 mt-0.5">{addr.county} County · {addr.phone}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteSavedAddress(idx, e)}
+                        className="text-zinc-400 hover:text-rose-600 transition-colors p-1"
+                        title="Remove saved address"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="bg-[#faf8f5] border border-amber-900/20 rounded-2xl p-6 sm:p-8 shadow-2xl text-zinc-900">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#8a7019] uppercase tracking-wider mb-2">
-                <MapPin className="w-4 h-4" />
-                <span>1. Kenyan Delivery Destination</span>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#8a7019] uppercase tracking-wider">
+                  <MapPin className="w-4 h-4" />
+                  <span>1. Kenyan Delivery Destination</span>
+                </div>
+                {currentUser && (
+                  <button
+                    type="button"
+                    onClick={handleSaveAddress}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[#8a7019] text-xs font-bold transition-all border border-amber-300 cursor-pointer"
+                    title="Save this exact delivery form information to your account for future orders"
+                  >
+                    <BookmarkPlus size={13} />
+                    <span>Save Address</span>
+                  </button>
+                )}
               </div>
               <h2 className="text-2xl font-serif font-bold text-zinc-900 tracking-tight mb-6">
                 Shipping & Contact Information

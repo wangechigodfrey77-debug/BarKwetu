@@ -254,6 +254,7 @@ export interface User {
   defaultCounty?: string;
   defaultTown?: string;
   defaultAddress?: string;
+  savedAddresses?: ShippingAddress[];
   createdAt: string;
 }
 
