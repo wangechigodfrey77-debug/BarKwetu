@@ -164,6 +164,7 @@ interface StoreContextType {
   currentOrder: Order | null;
   setCurrentOrder: (order: Order | null) => void;
   createPendingOrder: (shippingAddress: ShippingAddress) => Order;
+  createManualOrder: (orderData: { userName: string; phone: string; county: string; town: string; exactLocation: string; productId: string; quantity: number; paymentStatus: 'pending' | 'completed'; receiptNumber?: string }) => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   lookupOrder: (orderNumber: string, phoneOrEmail: string) => Order | null;
   updateRiderGpsLocation: (orderId: string, location: RiderLocation) => void;
@@ -1804,6 +1805,137 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return newOrder;
   };
 
+  const createManualOrder = (orderData: {
+    userName: string;
+    phone: string;
+    county: string;
+    town: string;
+    exactLocation: string;
+    productId: string;
+    quantity: number;
+    paymentStatus: 'pending' | 'completed';
+    receiptNumber?: string;
+  }): Order => {
+    const orderNumber = generateOrderNumber();
+    const product = products.find((p) => p.id === orderData.productId);
+    const unitPrice = product ? (product.salePrice ?? product.price) : 3500;
+    const subtotal = unitPrice * orderData.quantity;
+    const deliveryFeeVal = settings.deliveryFee || 100;
+    const total = subtotal + deliveryFeeVal;
+
+    const orderItems = [
+      {
+        productId: orderData.productId,
+        productName: product?.name || 'Manual Reserve Spirit',
+        brand: product?.brand || 'BarKwetu',
+        price: unitPrice,
+        quantity: orderData.quantity,
+        image: product?.images[0] || WHISKY_IMAGE,
+        volume: product?.volume || '750ml',
+      },
+    ];
+
+    const resolvedCoords = resolveCoordinatesForAddress(orderData.town, orderData.exactLocation);
+
+    const shippingAddress: ShippingAddress = {
+      fullName: orderData.userName,
+      phone: orderData.phone,
+      county: orderData.county,
+      town: orderData.town,
+      exactLocation: orderData.exactLocation,
+      coordinates: resolvedCoords,
+    };
+
+    const newOrder: Order = {
+      id: `ord-manual-${Date.now()}`,
+      orderNumber,
+      userEmail: `${orderData.phone.replace(/\D/g, '')}@barkwetu.co.ke`,
+      userName: orderData.userName,
+      phone: orderData.phone,
+      items: orderItems,
+      subtotal,
+      deliveryFee: deliveryFeeVal,
+      discount: 0,
+      total,
+      status: orderData.paymentStatus === 'completed' ? 'paid' : 'pending',
+      paymentMethod: 'mpesa_palpluss',
+      paymentStatus: orderData.paymentStatus,
+      mpesaDetails: {
+        phone: orderData.phone,
+        receiptNumber: orderData.receiptNumber || `MANUAL-${Math.floor(100000 + Math.random() * 900000)}`,
+        palplussReference: `PLP-MANUAL-${Date.now().toString(36).toUpperCase()}`,
+        paidAt: orderData.paymentStatus === 'completed' ? new Date().toISOString() : undefined,
+        statusMessage: 'Manually logged by admin (Call to Order / Direct Sale)',
+      },
+      shippingAddress,
+      destinationCoords: resolvedCoords,
+      assignedRiderId: 'user-rider-1',
+      assignedRiderName: 'Juma Boda (Fleet #04)',
+      assignedRiderPhone: '+254700000004',
+      assignedRiderBike: 'KMCE 482J',
+      riderLocation: {
+        lat: STORE_HUB_LOCATION.lat,
+        lng: STORE_HUB_LOCATION.lng,
+        heading: 0,
+        speed: 0,
+        accuracy: 5,
+        updatedAt: new Date().toISOString(),
+        isLive: true,
+      },
+      trackingTimeline: [
+        {
+          status: 'pending',
+          title: 'Order Placed (Manual Entry)',
+          description: 'Logged via Admin Call-to-Order desk.',
+          timestamp: new Date().toISOString(),
+          completed: true,
+        },
+        {
+          status: 'paid',
+          title: orderData.paymentStatus === 'completed' ? 'Payment Confirmed (Manual)' : 'Payment Pending',
+          description: orderData.paymentStatus === 'completed' ? `Receipt: ${orderData.receiptNumber || 'Manual'}` : 'Awaiting manual confirmation.',
+          timestamp: orderData.paymentStatus === 'completed' ? new Date().toISOString() : '',
+          completed: orderData.paymentStatus === 'completed',
+        },
+        {
+          status: 'preparing',
+          title: 'Packaging & Quality Seal',
+          description: 'Inspected and packed in chilled thermal bags.',
+          timestamp: '',
+          completed: false,
+        },
+        {
+          status: 'out_for_delivery',
+          title: 'Out for Express Delivery',
+          description: 'Dedicated rider dispatched for delivery.',
+          timestamp: '',
+          completed: false,
+        },
+        {
+          status: 'delivered',
+          title: 'Delivered (Age Verified)',
+          description: 'Delivered securely to customer.',
+          timestamp: '',
+          completed: false,
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    setOrders((prev) => [newOrder, ...prev]);
+    setCurrentOrder(newOrder);
+    syncSaveOrder(newOrder).catch((e) => console.warn('Manual order sync error:', e));
+    logAdminAction('MANUAL_ORDER_CREATED', `Admin logged manual order ${orderNumber} for ${orderData.userName} (KES ${total.toLocaleString()})`);
+
+    if (product) {
+      adjustStock(product.id, -orderData.quantity);
+    }
+
+    showToast(`Manual order ${orderNumber} created successfully!`, 'success');
+    return newOrder;
+  };
+
   const updateOrderStatus = (orderId: string, newStatus: OrderStatus) => {
     setOrders((prev) =>
       prev.map((order) => {
@@ -2187,6 +2319,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         currentOrder,
         setCurrentOrder,
         createPendingOrder,
+        createManualOrder,
         updateOrderStatus,
         lookupOrder,
         updateRiderGpsLocation,

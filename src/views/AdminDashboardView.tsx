@@ -84,6 +84,7 @@ export const AdminDashboardView: React.FC = () => {
     updateCategory,
     deleteCategory,
     orders,
+    createManualOrder,
     updateOrderStatus,
     assignRiderToOrder,
     promoCodes,
@@ -212,6 +213,51 @@ export const AdminDashboardView: React.FC = () => {
 
   // Selected Order for Details Modal
   const [selectedOrderDetails, setSelectedOrderDetails] = useState<any>(null);
+
+  // Manual Order Input Form State
+  const [isManualOrderModalOpen, setIsManualOrderModalOpen] = useState(false);
+  const [manualOrderForm, setManualOrderForm] = useState({
+    userName: '',
+    phone: '0712345678',
+    county: 'Nyeri',
+    town: 'Karatina CBD / Commercial Street',
+    exactLocation: '',
+    productId: products[0]?.id || '',
+    quantity: 1,
+    paymentStatus: 'completed' as 'pending' | 'completed',
+    receiptNumber: '',
+  });
+
+  const handleSaveManualOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!manualOrderForm.userName.trim() || !manualOrderForm.phone.trim() || !manualOrderForm.exactLocation.trim() || !manualOrderForm.productId) {
+      showToast('Please fill in customer name, phone, exact address, and select a product.', 'error');
+      return;
+    }
+    createManualOrder({
+      userName: manualOrderForm.userName,
+      phone: manualOrderForm.phone,
+      county: manualOrderForm.county,
+      town: manualOrderForm.town,
+      exactLocation: manualOrderForm.exactLocation,
+      productId: manualOrderForm.productId,
+      quantity: manualOrderForm.quantity,
+      paymentStatus: manualOrderForm.paymentStatus,
+      receiptNumber: manualOrderForm.receiptNumber,
+    });
+    setIsManualOrderModalOpen(false);
+    setManualOrderForm({
+      userName: '',
+      phone: '0712345678',
+      county: 'Nyeri',
+      town: 'Karatina CBD / Commercial Street',
+      exactLocation: '',
+      productId: products[0]?.id || '',
+      quantity: 1,
+      paymentStatus: 'completed',
+      receiptNumber: '',
+    });
+  };
 
   // Filter orders
   const [orderFilterStatus, setOrderFilterStatus] = useState<string>('all');
@@ -1268,19 +1314,29 @@ export const AdminDashboardView: React.FC = () => {
                 </p>
               </div>
 
-              {/* Status Filter */}
-              <select
-                value={orderFilterStatus}
-                onChange={(e) => setOrderFilterStatus(e.target.value)}
-                className="bg-[#121318] border border-zinc-800 text-zinc-200 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#d4af37]"
-              >
-                <option value="all">All Orders ({orders.length})</option>
-                <option value="pending">Pending Payment</option>
-                <option value="paid">Payment Confirmed</option>
-                <option value="preparing">Packaging & Cold-Seal</option>
-                <option value="out_for_delivery">Out for Express Delivery</option>
-                <option value="delivered">Delivered (18+ Verified)</option>
-              </select>
+              {/* Status Filter and Manual Order Button */}
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setIsManualOrderModalOpen(true)}
+                  className="py-2.5 px-4 rounded-xl bg-[#d4af37] text-black font-semibold text-xs flex items-center gap-2 hover:brightness-110 transition-all cursor-pointer shadow-md"
+                >
+                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                  <span>Log Manual / Call Order</span>
+                </button>
+
+                <select
+                  value={orderFilterStatus}
+                  onChange={(e) => setOrderFilterStatus(e.target.value)}
+                  className="bg-[#121318] border border-zinc-800 text-zinc-200 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#d4af37]"
+                >
+                  <option value="all">All Orders ({orders.length})</option>
+                  <option value="pending">Pending Payment</option>
+                  <option value="paid">Payment Confirmed</option>
+                  <option value="preparing">Packaging & Cold-Seal</option>
+                  <option value="out_for_delivery">Out for Express Delivery</option>
+                  <option value="delivered">Delivered (18+ Verified)</option>
+                </select>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -2645,6 +2701,151 @@ export const AdminDashboardView: React.FC = () => {
                 <p className="text-sm font-bold text-[#d4af37]">Total: {formatKES(selectedOrderDetails.total)}</p>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Manual Order Entry Modal */}
+      {isManualOrderModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in">
+          <div className="relative w-full max-w-xl bg-[#121318] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl my-auto max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setIsManualOrderModalOpen(false)}
+              className="absolute top-4 right-4 text-zinc-400 hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h3 className="text-xl font-serif font-bold text-white mb-1">
+              Log Manual / Call-to-Order Sale
+            </h3>
+            <p className="text-xs text-zinc-400 mb-6">
+              Manually enter customer phone orders received via phone call or WhatsApp.
+            </p>
+
+            <form onSubmit={handleSaveManualOrder} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-zinc-300 font-medium mb-1">Customer Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={manualOrderForm.userName}
+                  onChange={(e) => setManualOrderForm({ ...manualOrderForm, userName: e.target.value })}
+                  placeholder="e.g. Dennis Kiprop"
+                  className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-300 font-medium mb-1">Phone Number (M-Pesa) *</label>
+                <input
+                  type="tel"
+                  required
+                  value={manualOrderForm.phone}
+                  onChange={(e) => setManualOrderForm({ ...manualOrderForm, phone: e.target.value })}
+                  placeholder="0712 345 678"
+                  className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-zinc-300 font-medium mb-1">County</label>
+                  <input
+                    type="text"
+                    value={manualOrderForm.county}
+                    onChange={(e) => setManualOrderForm({ ...manualOrderForm, county: e.target.value })}
+                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-300 font-medium mb-1">Town / Neighborhood</label>
+                  <input
+                    type="text"
+                    value={manualOrderForm.town}
+                    onChange={(e) => setManualOrderForm({ ...manualOrderForm, town: e.target.value })}
+                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3 py-2 text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-zinc-300 font-medium mb-1">Exact Street Address / Landmark *</label>
+                <input
+                  type="text"
+                  required
+                  value={manualOrderForm.exactLocation}
+                  onChange={(e) => setManualOrderForm({ ...manualOrderForm, exactLocation: e.target.value })}
+                  placeholder="e.g. Commercial Street, Jamii Towers Apt 4B"
+                  className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-zinc-300 font-medium mb-1">Select Spirit Product *</label>
+                <select
+                  value={manualOrderForm.productId}
+                  onChange={(e) => setManualOrderForm({ ...manualOrderForm, productId: e.target.value })}
+                  className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-white cursor-pointer"
+                >
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.brand} - {p.name} ({p.volume}) · {formatKES(p.salePrice ?? p.price)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-zinc-300 font-medium mb-1">Quantity</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={manualOrderForm.quantity}
+                    onChange={(e) => setManualOrderForm({ ...manualOrderForm, quantity: parseInt(e.target.value) || 1 })}
+                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-300 font-medium mb-1">Payment Status</label>
+                  <select
+                    value={manualOrderForm.paymentStatus}
+                    onChange={(e) => setManualOrderForm({ ...manualOrderForm, paymentStatus: e.target.value as any })}
+                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2 text-white cursor-pointer"
+                  >
+                    <option value="completed">Paid (M-Pesa / Till)</option>
+                    <option value="pending">Pending Payment</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-zinc-300 font-medium mb-1">M-Pesa Receipt</label>
+                  <input
+                    type="text"
+                    value={manualOrderForm.receiptNumber}
+                    onChange={(e) => setManualOrderForm({ ...manualOrderForm, receiptNumber: e.target.value })}
+                    placeholder="e.g. QGH82KL"
+                    className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3 py-2 text-white font-mono uppercase"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setIsManualOrderModalOpen(false)}
+                  className="flex-1 py-3 rounded-xl bg-zinc-800 text-white font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8860b] text-black font-bold cursor-pointer"
+                >
+                  Log Manual Order
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
