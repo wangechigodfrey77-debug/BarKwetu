@@ -1,6 +1,6 @@
 import React from 'react';
 import { useStore } from '../context/StoreContext';
-import { ShoppingBag, User as UserIcon, Shield, Search, PackageCheck, Bike, Coins, Phone, MessageCircle } from 'lucide-react';
+import { ShoppingBag, User as UserIcon, Shield, Search, PackageCheck, Bike, Coins, Phone, MessageCircle, X } from 'lucide-react';
 import { TopNotificationBar } from './TopNotificationBar';
 
 export const Header: React.FC = () => {
@@ -14,17 +14,20 @@ export const Header: React.FC = () => {
     setSelectedCategorySlug,
     settings,
     openProfileModal,
+    openAuthModal,
+    searchQuery,
+    setSearchQuery,
   } = useStore();
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const userCoins = currentUser?.kwetuCoins ?? 0;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0d0e12]/95 backdrop-blur-md border-b border-zinc-800/80">
+    <header className="sticky top-0 z-40 w-full bg-[#0d0e12]/95 backdrop-blur-md border-b border-zinc-800/80 shadow-md">
       {/* High-Visibility Persistent Top Notification Bar */}
       <TopNotificationBar />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-3 sm:gap-4">
         {/* Zone 1: Single text element Brand Zone with Hotline directly below */}
         <div className="flex flex-col items-start shrink-0">
           <button
@@ -32,10 +35,10 @@ export const Header: React.FC = () => {
               setSelectedCategorySlug(null);
               setActiveView('store');
             }}
-            className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-white hover:text-[#d4af37] transition-colors flex items-center gap-1.5 cursor-pointer leading-tight"
+            className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-white hover:text-[#d4af37] transition-colors flex items-center gap-1.5 cursor-pointer leading-tight"
           >
             <span>{settings.storeName}</span>
-            <span className="text-[#d4af37] text-lg font-sans font-light">KE</span>
+            <span className="text-[#d4af37] text-base font-sans font-light">KE</span>
           </button>
 
           {/* WhatsApp / Call Hotline Button below BarKwetu */}
@@ -62,8 +65,34 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Zone 2: 4-6 clean text navigation links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-300">
+        {/* Zone 2: Floating Header Search Bar (Always accessible at top) */}
+        <div className="flex-1 max-w-md mx-2 hidden sm:block">
+          <div className="relative">
+            <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-zinc-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (activeView !== 'store') setActiveView('store');
+              }}
+              placeholder="Search whiskies, gins, tequila, wines..."
+              className="w-full bg-white border border-amber-900/30 focus:border-[#8a7019] rounded-xl pl-10 pr-9 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:outline-none shadow-md transition-all font-medium"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-2.5 text-zinc-500 hover:text-zinc-900 p-0.5"
+                title="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Zone 3: Navigation Links */}
+        <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-zinc-300">
           <button
             onClick={() => {
               setSelectedCategorySlug('whisky');
@@ -93,15 +122,6 @@ export const Header: React.FC = () => {
           </button>
           <button
             onClick={() => {
-              setSelectedCategorySlug('rum');
-              setActiveView('store');
-            }}
-            className="hover:text-[#d4af37] transition-colors py-1 cursor-pointer whitespace-nowrap"
-          >
-            Rum
-          </button>
-          <button
-            onClick={() => {
               setSelectedCategorySlug(null);
               setActiveView('store');
             }}
@@ -120,12 +140,12 @@ export const Header: React.FC = () => {
           </button>
         </nav>
 
-        {/* Zone 3: 1-2 primary actions */}
+        {/* Zone 4: Primary actions */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Track order mobile link */}
           <button
             onClick={() => setActiveView('track-order')}
-            className="md:hidden p-2 text-zinc-300 hover:text-[#d4af37] rounded-lg transition-colors cursor-pointer"
+            className="lg:hidden p-2 text-zinc-300 hover:text-[#d4af37] rounded-lg transition-colors cursor-pointer"
             title="Track Delivery"
           >
             <PackageCheck className="w-5 h-5" />
@@ -148,58 +168,75 @@ export const Header: React.FC = () => {
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-all cursor-pointer whitespace-nowrap"
               >
                 <Bike className="w-3.5 h-3.5" />
-                <span>Rider App</span>
+                <span className="hidden sm:inline">Rider Portal</span>
+                <span className="sm:hidden">Rider</span>
               </button>
             ) : (
-              <div className="flex items-center gap-1.5">
-                {/* Kwetu Coins Pill */}
-                <button
-                  onClick={() => openProfileModal('coins')}
-                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#d4af37]/15 to-amber-900/20 border border-[#d4af37]/40 hover:border-[#d4af37] text-[#d4af37] text-xs font-bold font-mono transition-all cursor-pointer shadow-sm"
-                  title="Kwetu Coins Balance & Rewards Hub"
-                >
-                  <Coins className="w-3.5 h-3.5 animate-pulse" />
-                  <span>{userCoins.toLocaleString()}</span>
-                  <span className="text-[10px] uppercase font-sans tracking-wide text-zinc-300">Coins</span>
-                </button>
-
-                {/* Profile Button */}
-                <button
-                  onClick={() => openProfileModal('coins')}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white border border-zinc-700/60 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <UserIcon className="w-3.5 h-3.5 text-[#d4af37]" />
-                  <span className="max-w-[90px] truncate">{currentUser.fullName.split(' ')[0]}</span>
-                </button>
-              </div>
+              <button
+                onClick={() => openProfileModal('coins')}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700/80 hover:border-[#d4af37]/50 transition-all cursor-pointer group"
+                title="View Kwetu Coins Wallet"
+              >
+                <div className="w-6 h-6 rounded-md bg-[#d4af37]/20 flex items-center justify-center text-[#d4af37] group-hover:scale-105 transition-transform">
+                  <Coins className="w-3.5 h-3.5" />
+                </div>
+                <div className="text-left hidden sm:block">
+                  <p className="text-[10px] text-zinc-400 leading-none">Kwetu Coins</p>
+                  <p className="text-xs font-bold text-[#d4af37] font-mono">{userCoins}</p>
+                </div>
+              </button>
             )
           ) : (
             <button
-              onClick={() => setIsAuthModalOpen(true)}
-              className="px-3.5 py-1.5 text-xs font-medium text-zinc-200 hover:text-white bg-zinc-800/80 hover:bg-zinc-700 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              onClick={() => openAuthModal('signin', 'header')}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 transition-all cursor-pointer whitespace-nowrap"
             >
-              <UserIcon className="w-3.5 h-3.5" />
-              <span>Sign In</span>
+              <UserIcon className="w-3.5 h-3.5 text-[#d4af37]" />
+              <span className="hidden sm:inline">Sign In</span>
             </button>
           )}
 
-          {/* Shopping Cart Drawer Toggle */}
+          {/* Cart Drawer Trigger Button */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="relative px-3.5 py-2 bg-gradient-to-r from-[#d4af37] to-[#b8860b] text-black font-semibold text-xs sm:text-sm rounded-lg hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-[#d4af37]/10 whitespace-nowrap"
-            aria-label="Shopping Cart"
+            className="relative p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8860b] text-black font-bold text-xs hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 shadow-md shadow-[#d4af37]/20 cursor-pointer"
+            aria-label="Shopping Basket"
           >
             <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
-            <span className="hidden sm:inline">Basket</span>
+            <span className="hidden md:inline">Basket</span>
             {totalCartCount > 0 && (
-              <span className="px-1.5 py-0.2 bg-black text-[#d4af37] text-[11px] font-bold rounded-full tabular-nums">
+              <span className="absolute -top-1.5 -right-1.5 bg-zinc-900 text-[#d4af37] border border-[#d4af37]/50 text-[10px] font-mono font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-md animate-pulse">
                 {totalCartCount}
               </span>
             )}
           </button>
         </div>
       </div>
+
+      {/* Mobile Floating Search Bar Sub-Row */}
+      <div className="sm:hidden px-4 pb-2.5 pt-1 border-t border-zinc-800/60 bg-[#0d0e12]">
+        <div className="relative">
+          <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-zinc-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              if (activeView !== 'store') setActiveView('store');
+            }}
+            placeholder="Search whiskies, gins, tequila, wines..."
+            className="w-full bg-white border border-amber-900/30 focus:border-[#8a7019] rounded-xl pl-9 pr-8 py-2 text-xs text-zinc-900 placeholder-zinc-500 focus:outline-none shadow-md font-medium"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-2 text-zinc-500 hover:text-zinc-900 p-1"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
     </header>
   );
 };
-
