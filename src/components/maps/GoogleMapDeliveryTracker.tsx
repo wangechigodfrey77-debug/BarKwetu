@@ -291,6 +291,19 @@ export const GoogleMapDeliveryTracker: React.FC<GoogleMapDeliveryTrackerProps> =
       <div className="relative w-full h-[360px] bg-neutral-950">
         <div ref={mapContainerRef} className="w-full h-full" />
 
+        {/* Real-time Distance & ETA Overlay Badge */}
+        <div className="absolute top-3 left-3 bg-neutral-950/90 backdrop-blur-md border border-amber-500/30 px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-3 text-xs z-10">
+          <div>
+            <span className="text-[9px] text-neutral-400 block uppercase tracking-wider">Distance</span>
+            <span className="font-bold text-amber-400 text-sm tabular-nums">{distanceKm} km</span>
+          </div>
+          <div className="h-7 w-px bg-neutral-800" />
+          <div>
+            <span className="text-[9px] text-neutral-400 block uppercase tracking-wider">Est. Arrival</span>
+            <span className="font-bold text-emerald-400 text-sm tabular-nums">~{estimatedMinsRemaining} mins</span>
+          </div>
+        </div>
+
         {/* Fallback Display if Google Maps JS fails or loads slowly */}
         {loadError && (
           <div className="absolute inset-0 bg-neutral-950 flex flex-col items-center justify-center p-6 text-center">
@@ -338,12 +351,22 @@ export const GoogleMapDeliveryTracker: React.FC<GoogleMapDeliveryTrackerProps> =
               </p>
             </div>
           </div>
-          <a
-            href={`tel:${riderPhone}`}
-            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs rounded-lg transition"
-          >
-            Call Rider
-          </a>
+          <div className="flex items-center gap-2">
+            <a
+              href={`tel:${riderPhone}`}
+              className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs rounded-lg transition"
+            >
+              Call
+            </a>
+            <a
+              href={`https://wa.me/${riderPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${riderName}, I am tracking Order #${orderNumber}. When do you arrive?`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1.5 bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs rounded-lg transition flex items-center gap-1"
+            >
+              <span>WhatsApp</span>
+            </a>
+          </div>
         </div>
       </div>
 

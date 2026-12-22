@@ -23,6 +23,10 @@ import { RiderAppView } from './components/rider/RiderAppView';
 const MainLayout: React.FC = () => {
   const { activeView, isLegalModalOpen, legalModalPolicy, closeLegalModal } = useStore();
 
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeView]);
+
   return (
     <div className="min-h-screen bg-[#fcfbf9] text-zinc-900 flex flex-col font-sans selection:bg-[#d4af37] selection:text-white relative pb-16 md:pb-0">
       {/* Fullscreen Interactive ShapeGrid Background */}

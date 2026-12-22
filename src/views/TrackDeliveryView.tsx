@@ -3,7 +3,7 @@ import { useStore } from '../context/StoreContext';
 import { Order, OrderStatus } from '../types';
 import { formatKES, formatDateTime, formatKenyanPhone } from '../utils/formatters';
 import { GoogleMapDeliveryTracker } from '../components/maps/GoogleMapDeliveryTracker';
-import { STORE_HUB_LOCATION, resolveCoordinatesForAddress } from '../utils/kenyaLocations';
+import { resolveCoordinatesForAddress } from '../utils/kenyaLocations';
 import {
   PackageCheck,
   Search,
@@ -15,22 +15,23 @@ import {
   Phone,
   AlertCircle,
   Wine,
-  ArrowRight,
   Bike,
+  ChevronDown,
+  ChevronUp,
+  ShoppingBag,
 } from 'lucide-react';
 
 export const TrackDeliveryView: React.FC = () => {
-  const { lookupOrder, currentOrder, setActiveView } = useStore();
+  const { lookupOrder, currentOrder, setActiveView, orders } = useStore();
 
-  const [orderNumberInput, setOrderNumberInput] = useState<string>(
-    currentOrder ? currentOrder.orderNumber : 'BW-98421'
-  );
-  const [phoneOrEmailInput, setPhoneOrEmailInput] = useState<string>(
-    currentOrder ? currentOrder.phone : '0712345678'
-  );
+  // Default immediately to currentOrder or the most recent order so user doesn't have to type anything!
   const [searchedOrder, setSearchedOrder] = useState<Order | null>(
-    currentOrder || lookupOrder('BW-98421', '0712345678')
+    currentOrder || (orders.length > 0 ? orders[0] : null)
   );
+
+  const [orderNumberInput, setOrderNumberInput] = useState<string>('');
+  const [phoneOrEmailInput, setPhoneOrEmailInput] = useState<string>('');
+  const [showLookupBox, setShowLookupBox] = useState<boolean>(!searchedOrder);
   const [errorMessage, setErrorMessage] = useState<string>('');
 
   const handleSearch = (e: React.FormEvent) => {
@@ -47,9 +48,9 @@ export const TrackDeliveryView: React.FC = () => {
       setErrorMessage(
         `No matching order found for ${orderNumberInput}. Please check the order number or contact support at +254 700 123 456.`
       );
-      setSearchedOrder(null);
     } else {
       setSearchedOrder(found);
+      setShowLookupBox(false);
     }
   };
 
@@ -94,71 +95,105 @@ export const TrackDeliveryView: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#090a0d] py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Header Title */}
+        {/* Header Title & Instant Status */}
         <div className="text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37] text-xs font-semibold uppercase tracking-wider mb-3">
             <Truck className="w-3.5 h-3.5" />
-            <span>Kenya Real-Time Dispatch Tracking</span>
+            <span>Instant Dispatch Tracker</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
             Track Your Spirits Delivery
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-md mx-auto">
-            Enter your order number and registered phone or email below to check live packaging and dispatch status.
+            {searchedOrder
+              ? `Displaying live delivery status for Order #${searchedOrder.orderNumber}`
+              : 'Your recent order status will appear here automatically.'}
           </p>
+
+          {/* Toggle Lookup box button */}
+          <div className="mt-4">
+            <button
+              onClick={() => setShowLookupBox(!showLookupBox)}
+              className="text-xs text-[#d4af37] hover:underline inline-flex items-center gap-1 cursor-pointer font-medium"
+            >
+              <span>{showLookupBox ? 'Hide order lookup form' : 'Looking for a different past order? Click here'}</span>
+              {showLookupBox ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
 
-        {/* Search Form Card */}
-        <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-          <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-zinc-300 mb-1">
-                Order Number
-              </label>
-              <input
-                type="text"
-                value={orderNumberInput}
-                onChange={(e) => setOrderNumberInput(e.target.value)}
-                placeholder="e.g. BW-98421"
-                className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white uppercase placeholder:text-zinc-600 focus:outline-none focus:border-[#d4af37]"
-              />
-            </div>
+        {/* Optional Search / Lookup Form (Collapsed by default so no friction after paying) */}
+        {showLookupBox && (
+          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl animate-fadeIn">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#d4af37] mb-3">
+              Look Up Another Order
+            </h3>
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  Order Number
+                </label>
+                <input
+                  type="text"
+                  value={orderNumberInput}
+                  onChange={(e) => setOrderNumberInput(e.target.value)}
+                  placeholder="e.g. BW-98421"
+                  className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white uppercase placeholder:text-zinc-600 focus:outline-none focus:border-[#d4af37]"
+                />
+              </div>
 
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-zinc-300 mb-1">
-                Phone Number or Email (Optional)
-              </label>
-              <input
-                type="text"
-                value={phoneOrEmailInput}
-                onChange={(e) => setPhoneOrEmailInput(e.target.value)}
-                placeholder="e.g. 0712345678 or email"
-                className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#d4af37]"
-              />
-            </div>
+              <div className="flex-1">
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  Phone Number or Email (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={phoneOrEmailInput}
+                  onChange={(e) => setPhoneOrEmailInput(e.target.value)}
+                  placeholder="e.g. 0712345678"
+                  className="w-full bg-[#090a0d] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#d4af37]"
+                />
+              </div>
 
-            <div className="sm:self-end">
-              <button
-                type="submit"
-                className="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8860b] text-black font-semibold text-xs sm:text-sm hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-[#d4af37]/20"
-              >
-                <Search className="w-4 h-4 stroke-[2.5]" />
-                <span>Track Order</span>
-              </button>
-            </div>
-          </form>
+              <div className="sm:self-end">
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8860b] text-black font-semibold text-xs sm:text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>Find Order</span>
+                </button>
+              </div>
+            </form>
 
-          {errorMessage && (
-            <div className="mt-4 p-3 bg-rose-950/40 border border-rose-800/40 rounded-xl flex items-center gap-2 text-xs text-rose-300">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-        </div>
+            {errorMessage && (
+              <div className="mt-4 p-3 bg-rose-950/40 border border-rose-800/40 rounded-xl flex items-center gap-2 text-xs text-rose-300">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* Live Tracking Timeline Result */}
-        {searchedOrder && (
-          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-8">
+        {/* If no order is searched or available */}
+        {!searchedOrder ? (
+          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-12 text-center space-y-4">
+            <PackageCheck className="w-16 h-16 text-zinc-600 mx-auto stroke-1" />
+            <h3 className="text-xl font-serif font-bold text-white">No Active Order Found</h3>
+            <p className="text-xs text-zinc-400 max-w-md mx-auto">
+              You haven&apos;t placed any orders in this browsing session yet, or your order history is empty.
+            </p>
+            <button
+              onClick={() => setActiveView('store')}
+              className="py-2.5 px-6 rounded-xl bg-[#d4af37] text-black font-semibold text-xs hover:brightness-110 transition-all cursor-pointer inline-flex items-center gap-2"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>Explore Spirits Catalog</span>
+            </button>
+          </div>
+        ) : (
+          /* Live Tracking Timeline Result */
+          <div className="bg-[#121318] border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-8 animate-fadeIn">
             {/* Top Status Banner */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-zinc-800">
               <div>

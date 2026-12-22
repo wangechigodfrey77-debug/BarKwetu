@@ -6,6 +6,7 @@ import { FleetTrackerTab } from '../components/admin/FleetTrackerTab';
 import { ReportsTab } from '../components/admin/ReportsTab';
 import { BulkInventoryUploadModal } from '../components/admin/BulkInventoryUploadModal';
 import { PalPlussIntegrationTab } from '../components/admin/PalPlussIntegrationTab';
+import { BulkMarketingTab } from '../components/admin/BulkMarketingTab';
 import {
   Shield,
   Package,
@@ -63,6 +64,7 @@ type AdminTab =
   | 'fleet'
   | 'reviews'
   | 'discounts'
+  | 'marketing'
   | 'palpluss'
   | 'admins'
   | 'settings'
@@ -746,6 +748,23 @@ export const AdminDashboardView: React.FC = () => {
                 <span>Discounts & Promos</span>
               </div>
               <span className="tabular-nums opacity-70 font-mono">{promoCodes.length}</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('marketing')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition-all cursor-pointer ${
+                activeTab === 'marketing'
+                  ? 'bg-[#d4af37] text-black font-semibold'
+                  : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Smartphone className="w-4 h-4 text-[#d4af37]" />
+                <span>Bulk SMS Campaigns</span>
+              </div>
+              <span className="px-1.5 py-0.5 bg-[#d4af37]/20 text-[#d4af37] text-[9px] font-bold rounded">
+                PROMO
+              </span>
             </button>
 
             <button
@@ -1476,6 +1495,9 @@ export const AdminDashboardView: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* ================= TAB: BULK MARKETING & SMS CAMPAIGNS ================= */}
+        {activeTab === 'marketing' && <BulkMarketingTab />}
 
         {/* ================= TAB: ADMIN & RIDER ACCOUNTS ================= */}
         {activeTab === 'admins' && currentUser.role === 'superadmin' && (

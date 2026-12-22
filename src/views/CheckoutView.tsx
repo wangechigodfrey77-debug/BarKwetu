@@ -56,6 +56,7 @@ export const CheckoutView: React.FC = () => {
   const [exactLocation, setExactLocation] = useState('');
   const [buildingOrLandmark, setBuildingOrLandmark] = useState('');
   const [deliveryNotes, setDeliveryNotes] = useState('');
+  const [nationalId, setNationalId] = useState('');
   const [ageConfirmChecked, setAgeConfirmChecked] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
@@ -307,6 +308,11 @@ export const CheckoutView: React.FC = () => {
       return;
     }
 
+    if (!nationalId.trim()) {
+      setFormError('Please enter your National ID number for strict 18+ age verification.');
+      return;
+    }
+
     if (!ageConfirmChecked) {
       setFormError('You must confirm you are 18 years or older to receive alcoholic beverages.');
       return;
@@ -323,7 +329,7 @@ export const CheckoutView: React.FC = () => {
       town,
       exactLocation,
       buildingOrLandmark,
-      deliveryNotes,
+      deliveryNotes: `ID: ${nationalId}. ${deliveryNotes}`,
       coordinates: resolvedCoords,
     };
 

@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 
 type ReportPeriod = 'all' | 'today' | '7days' | '30days' | 'this_month';
-type ReportSubSection = 'sales' | 'products' | 'logistics' | 'customers';
+type ReportSubSection = 'sales' | 'products' | 'profitability' | 'logistics' | 'customers';
 
 export const ReportsTab: React.FC = () => {
   const {
@@ -185,6 +185,28 @@ export const ReportsTab: React.FC = () => {
     return Object.values(map).sort((a, b) => b.revenue - a.revenue);
   }, [filteredOrders, products]);
 
+  // Brand Margin & Profitability breakdown
+  const brandProfitabilityMap = useMemo(() => {
+    const map: Record<string, { brand: string; unitsSold: number; revenue: number; estimatedCost: number; grossProfit: number }> = {};
+
+    filteredOrders.forEach((o) => {
+      o.items.forEach((item) => {
+        const brand = item.brand || 'Reserve Spirits';
+        if (!map[brand]) {
+          map[brand] = { brand, unitsSold: 0, revenue: 0, estimatedCost: 0, grossProfit: 0 };
+        }
+        map[brand].unitsSold += item.quantity;
+        const rev = item.price * item.quantity;
+        map[brand].revenue += rev;
+        const cost = rev * 0.7;
+        map[brand].estimatedCost += cost;
+        map[brand].grossProfit += rev - cost;
+      });
+    });
+
+    return Object.values(map).sort((a, b) => b.grossProfit - a.grossProfit);
+  }, [filteredOrders]);
+
   // Category Sales Share
   const categorySalesMap = useMemo(() => {
     const map: Record<string, { categoryId: string; categoryName: string; revenue: number; units: number }> = {};
@@ -281,11 +303,25 @@ export const ReportsTab: React.FC = () => {
   }, [adminUsers]);
 
   // CSV Export Handler
-  const handleExportCSV = (type: 'orders' | 'inventory' | 'sales_by_product') => {
+  const handleExportCSV = (type: 'orders' | 'inventory' | 'sales_by_product' | 'brand_profitability') => {
     let csvContent = '';
     let filename = `barkwetu_${type}_report_${new Date().toISOString().slice(0, 10)}.csv`;
 
-    if (type === 'orders') {
+    if (type === 'brand_profitability') {
+      const headers = ['Brand Name', 'Units Sold', 'Total Revenue (KES)', 'Estimated Cost (KES)', 'Gross Profit (KES)', 'Margin'];
+      csvContent += headers.join(',') + '\n';
+      brandProfitabilityMap.forEach((bp) => {
+        const row = [
+          `"${bp.brand}"`,
+          bp.unitsSold,
+          bp.revenue,
+          bp.estimatedCost,
+          bp.grossProfit,
+          '30.0%',
+        ];
+        csvContent += row.join(',') + '\n';
+      });
+    } else if (type === 'orders') {
       const headers = [
         'Order Number',
         'Date Placed',
@@ -609,6 +645,7 @@ export const ReportsTab: React.FC = () => {
         {[
           { id: 'sales', label: 'Sales & Revenue Breakdown', icon: TrendingUp },
           { id: 'products', label: 'Product & Spirits Performance', icon: Wine },
+          { id: 'profitability', label: 'Brand Margin & Profitability', icon: DollarSign },
           { id: 'logistics', label: 'Logistics & Dispatch Fleet', icon: Truck },
           { id: 'customers', label: 'Customers & Kwetu Coins Economy', icon: Users },
         ].map((tab) => {
@@ -812,6 +849,60 @@ export const ReportsTab: React.FC = () => {
                 No orders found for the selected time period.
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* SECTION: BRAND MARGIN & PROFITABILITY BREAKDOWN */}
+      {subSection === 'profitability' && (
+        <div className="space-y-6">
+          <div className="bg-[#12141c] border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-6">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+              <div>
+                <h3 className="text-lg font-serif font-bold text-white">Top-Selling Brand Margin & Profitability Breakdown</h3>
+                <p className="text-xs text-zinc-400 mt-1">Estimated wholesale cost baseline vs Gross Profit Margin across all sold reserve brands</p>
+              </div>
+              <button
+                onClick={() => handleExportCSV('brand_profitability')}
+                className="py-1.5 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Export Report</span>
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-zinc-800 text-zinc-400 uppercase font-semibold">
+                    <th className="pb-3 px-3">Brand Name</th>
+                    <th className="pb-3 px-3">Units Sold</th>
+                    <th className="pb-3 px-3">Total Revenue</th>
+                    <th className="pb-3 px-3">Est. Cost (70%)</th>
+                    <th className="pb-3 px-3">Gross Profit</th>
+                    <th className="pb-3 px-3 text-right">Margin</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/60">
+                  {brandProfitabilityMap.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-8 text-center text-zinc-500">No brand sales data available for this period.</td>
+                    </tr>
+                  ) : (
+                    brandProfitabilityMap.map((bp, idx) => (
+                      <tr key={`${bp.brand}-${idx}`} className="hover:bg-zinc-800/30 transition-colors">
+                        <td className="py-3.5 px-3 font-semibold text-white">{bp.brand}</td>
+                        <td className="py-3.5 px-3 tabular-nums text-zinc-300">{bp.unitsSold} bottles</td>
+                        <td className="py-3.5 px-3 tabular-nums font-mono text-white">{formatKES(bp.revenue)}</td>
+                        <td className="py-3.5 px-3 tabular-nums font-mono text-zinc-400">{formatKES(bp.estimatedCost)}</td>
+                        <td className="py-3.5 px-3 tabular-nums font-mono font-bold text-emerald-400">{formatKES(bp.grossProfit)}</td>
+                        <td className="py-3.5 px-3 text-right font-mono text-[#d4af37] font-bold">30.0%</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
