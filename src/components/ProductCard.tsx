@@ -40,12 +40,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const handleImageClick = () => {
     if (isOutOfStock) return;
-    addToCart(product, 1);
-    if (!currentUser) {
-      openAuthModal('signin', 'checkout');
-    } else {
-      setActiveView('checkout');
-    }
+    setIsInstantModalOpen(true);
   };
 
   const handleCallToOrder = (e: React.MouseEvent) => {
