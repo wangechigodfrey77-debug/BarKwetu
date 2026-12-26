@@ -35,10 +35,33 @@ export const Header: React.FC = () => {
               setSelectedCategorySlug(null);
               setActiveView('store');
             }}
-            className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-white hover:text-[#d4af37] transition-colors flex items-center gap-1.5 cursor-pointer leading-tight"
+            className="group text-xl sm:text-2xl font-serif font-bold tracking-tight text-white hover:text-[#e63946] transition-all flex items-center gap-2 cursor-pointer leading-tight"
           >
-            <span>{settings.storeName}</span>
-            <span className="text-[#d4af37] text-base font-sans font-light">KE</span>
+            {/* Kickass Maasai Shield & Spear SVG Logo */}
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e63946] via-[#d4af37] to-[#1d3557] p-0.5 shadow-lg shadow-[#e63946]/40 group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
+              <div className="w-full h-full bg-[#0b0c10] rounded-[10px] flex items-center justify-center relative overflow-hidden">
+                <svg viewBox="0 0 36 36" className="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  {/* Crossed Spears */}
+                  <line x1="6" y1="6" x2="30" y2="30" stroke="#d4af37" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="30" y1="6" x2="6" y2="30" stroke="#d4af37" strokeWidth="2" strokeLinecap="round" />
+                  {/* Maasai Oval Shield */}
+                  <ellipse cx="18" cy="18" rx="8" ry="11" fill="#e63946" stroke="#ffffff" strokeWidth="1.5" />
+                  <path d="M10 18H26" stroke="#ffffff" strokeWidth="2" />
+                  <path d="M12 12C15 15 21 15 24 12" stroke="#ffffff" strokeWidth="1.5" />
+                  <path d="M12 24C15 21 21 21 24 24" stroke="#ffffff" strokeWidth="1.5" />
+                  <circle cx="18" cy="18" r="2.5" fill="#1d3557" />
+                </svg>
+              </div>
+            </div>
+            <div className="flex flex-col text-left">
+              <span className="tracking-wider flex items-center gap-1">
+                <span>{settings.storeName}</span>
+                <span className="text-[#e63946] text-xs font-mono font-bold px-1.5 py-0.2 rounded bg-[#e63946]/10 border border-[#e63946]/30">KE</span>
+              </span>
+              <span className="text-[9px] uppercase tracking-[0.2em] text-[#d4af37] font-sans font-semibold">
+                Premium Spirits
+              </span>
+            </div>
           </button>
 
           {/* WhatsApp / Call Hotline Button below BarKwetu */}

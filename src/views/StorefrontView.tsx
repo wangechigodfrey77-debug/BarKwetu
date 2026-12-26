@@ -87,75 +87,59 @@ export const StorefrontView: React.FC = () => {
   }, [products, categories, selectedCategorySlug, searchQuery, selectedBrand, onlyOnSale, onlyInStock, priceMax, sortBy]);
 
   const categoryGridSection = (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="relative bg-gradient-to-b from-[#141622]/95 via-[#10121a]/95 to-[#0b0c11]/95 border border-zinc-800/90 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md overflow-hidden">
-        {/* Subtle Ambient Radial Glow */}
-        <div className="absolute -top-16 right-1/4 w-80 h-40 bg-[#d4af37]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 left-1/4 w-80 h-40 bg-amber-700/10 rounded-full blur-3xl pointer-events-none" />
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div className="flex items-center justify-between gap-3 mb-2.5">
+        <h2 className="text-sm font-serif font-bold text-white tracking-wide uppercase text-[#e63946] flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#e63946] inline-block animate-pulse" />
+          Explore Categories
+        </h2>
+        {selectedCategorySlug && (
+          <button
+            onClick={() => setSelectedCategorySlug(null)}
+            className="text-[11px] text-[#e63946] hover:underline cursor-pointer font-semibold"
+          >
+            Show All ✕
+          </button>
+        )}
+      </div>
 
-        {/* Section Header */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-zinc-800/80">
-          <div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-white tracking-tight">
-              Curated by Spirit Type
-            </h2>
-            <p className="text-xs text-zinc-300 mt-1">Explore authentic duty-paid spirits crafted by master distillers</p>
-          </div>
-          {selectedCategorySlug && (
+      {/* Tasteful Maasai-inspired animated horizontal pills (Crimson red, deep royal blue, white borders, amber gold) */}
+      <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2 pt-0.5">
+        <button
+          onClick={() => {
+            setSelectedCategorySlug(null);
+            const catalogEl = document.getElementById('spirits-catalog');
+            catalogEl?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer flex items-center gap-1.5 shadow-md ${
+            selectedCategorySlug === null
+              ? 'bg-gradient-to-r from-[#e63946] to-[#b71c1c] text-white ring-2 ring-[#e63946]/70 shadow-[#e63946]/30 scale-105'
+              : 'bg-[#151722] border border-[#e63946]/40 text-zinc-200 hover:border-[#e63946] hover:text-white hover:bg-[#1c1f2e]'
+          }`}
+        >
+          <span>✨ All Spirits</span>
+        </button>
+
+        {categories.filter((c) => c.isActive).map((cat) => {
+          const isSelected = selectedCategorySlug === cat.slug;
+          return (
             <button
-              onClick={() => setSelectedCategorySlug(null)}
-              className="self-start sm:self-center px-3.5 py-1.5 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/50 text-xs text-[#d4af37] hover:bg-[#d4af37] hover:text-black font-semibold transition-all cursor-pointer shadow-sm"
+              key={cat.id}
+              onClick={() => {
+                setSelectedCategorySlug(isSelected ? null : cat.slug);
+                const catalogEl = document.getElementById('spirits-catalog');
+                catalogEl?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-300 cursor-pointer flex items-center gap-1.5 shadow-md active:scale-95 ${
+                isSelected
+                  ? 'bg-gradient-to-r from-[#e63946] to-[#b71c1c] text-white font-bold ring-2 ring-[#e63946]/70 shadow-[#e63946]/30 scale-105'
+                  : 'bg-[#151722] border border-blue-900/60 text-zinc-300 hover:border-[#e63946]/80 hover:text-white hover:bg-[#1c1f2e]'
+              }`}
             >
-              Reset to All Categories ✕
+              <span>{cat.name}</span>
             </button>
-          )}
-        </div>
-
-        {/* Cards Grid */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-          {categories.filter((c) => c.isActive).map((cat) => {
-            const isSelected = selectedCategorySlug === cat.slug;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  setSelectedCategorySlug(isSelected ? null : cat.slug);
-                  const catalogEl = document.getElementById('spirits-catalog');
-                  catalogEl?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className={`relative p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border text-left flex flex-col justify-end overflow-hidden transition-all duration-300 group cursor-pointer aspect-[4/3.2] shadow-lg ${
-                  isSelected
-                    ? 'bg-[#222538] border-[#d4af37] ring-2 ring-[#d4af37]/70 shadow-[0_0_25px_rgba(212,175,55,0.3)] scale-[1.02]'
-                    : 'bg-[#181a24] border-zinc-700/80 hover:border-[#d4af37] hover:bg-[#1f2230] hover:shadow-[0_10px_30px_rgba(212,175,55,0.18)] hover:-translate-y-1'
-                }`}
-              >
-                {/* High-Visibility Photographic Background with Rich Tint */}
-                <div className="absolute inset-0 z-0 opacity-65 group-hover:opacity-85 group-hover:scale-108 transition-all duration-500">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center brightness-90"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0e1017] via-[#0e1017]/75 to-[#0e1017]/20" />
-                </div>
-
-                {/* Bottom Info: Title & Subtitle */}
-                <div className="relative z-10">
-                  <h3 className={`text-xs sm:text-sm font-serif font-bold transition-colors leading-tight drop-shadow-sm ${
-                    isSelected ? 'text-[#d4af37]' : 'text-white group-hover:text-[#d4af37]'
-                  }`}>
-                    {cat.name}
-                  </h3>
-                  <p className="text-[10.5px] text-zinc-300 font-medium line-clamp-1 mt-0.5 drop-shadow">
-                    {cat.description}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+          );
+        })}
       </div>
     </section>
   );
