@@ -57,6 +57,8 @@ export const CheckoutView: React.FC = () => {
   const [buildingOrLandmark, setBuildingOrLandmark] = useState('');
   const [deliveryNotes, setDeliveryNotes] = useState('');
   const [nationalId, setNationalId] = useState('');
+  const [giftWrapping, setGiftWrapping] = useState(false);
+  const [giftMessage, setGiftMessage] = useState('');
   const [ageConfirmChecked, setAgeConfirmChecked] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
@@ -322,6 +324,8 @@ export const CheckoutView: React.FC = () => {
 
     const resolvedCoords = gpsCoords || resolveCoordinatesForAddress(town, exactLocation);
 
+    const giftNotePart = giftWrapping ? ` [GIFT WRAPPED: "${giftMessage || 'Happy Celebration!'}"]` : '';
+
     const shippingAddress: ShippingAddress = {
       fullName,
       phone,
@@ -329,7 +333,7 @@ export const CheckoutView: React.FC = () => {
       town,
       exactLocation,
       buildingOrLandmark,
-      deliveryNotes: `ID: ${nationalId}. ${deliveryNotes}`,
+      deliveryNotes: `ID: ${nationalId}.${giftNotePart} ${deliveryNotes}`,
       coordinates: resolvedCoords,
     };
 
@@ -582,6 +586,36 @@ export const CheckoutView: React.FC = () => {
                     placeholder="e.g. Call upon arrival at security barrier."
                     className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#d4af37] focus:ring-2 focus:ring-[#d4af37]/20"
                   />
+                </div>
+
+                {/* Gift Wrapping & Personalized Message Card Option */}
+                <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 space-y-3">
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={giftWrapping}
+                      onChange={(e) => setGiftWrapping(e.target.checked)}
+                      className="rounded border-amber-400 text-[#d4af37] focus:ring-[#d4af37]"
+                    />
+                    <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                      <span>🎁 Add Luxury Gift Wrapping & Personalized Card (+KSh 300)</span>
+                    </span>
+                  </label>
+
+                  {giftWrapping && (
+                    <div className="space-y-2 pt-1 pl-6 animate-fadeIn">
+                      <label className="block text-[11px] font-semibold text-amber-900">
+                        Personalized Gift Card Message:
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={giftMessage}
+                        onChange={(e) => setGiftMessage(e.target.value)}
+                        placeholder="e.g. Happy Birthday Kevin! Wishing you wonderful celebrations ahead. From Sarah."
+                        className="w-full bg-white border border-amber-300 rounded-lg p-2.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#d4af37]"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* 18+ Verification checkbox */}
