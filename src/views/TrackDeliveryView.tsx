@@ -342,10 +342,10 @@ export const TrackDeliveryView: React.FC = () => {
                   <p className="text-zinc-400 flex items-center gap-1.5">
                     <span>Support Hotline:</span>
                     <a
-                      href="tel:+254700123456"
-                      className="font-bold text-[#d4af37] hover:underline underline-offset-2 transition-colors cursor-pointer"
+                      href="tel:0112294835"
+                      className="font-bold text-[#d4af37] hover:underline underline-offset-2 transition-colors cursor-pointer font-mono"
                     >
-                      +254 700 123 456
+                      0112 294 835
                     </a>
                   </p>
                 </div>

@@ -353,7 +353,7 @@ export const GoogleMapDeliveryTracker: React.FC<GoogleMapDeliveryTrackerProps> =
           </div>
           <div className="flex items-center gap-2">
             <a
-              href={`tel:${riderPhone}`}
+              href="tel:0112294835"
               className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold text-xs rounded-lg transition"
             >
               Call
